@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="sports_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="sports_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs>
+
+<g stroke="url(#sports_silver_gradient)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<circle cx="24" cy="24" r="18"/><path d="m24 15 7.5 5.5-2.9 9h-9.2l-2.9-9L24 15Z"/>
+</g>
+</svg>

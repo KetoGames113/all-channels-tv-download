@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="movies_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="movies_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs>
+
+<g stroke="url(#movies_silver_gradient)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<rect x="7" y="10" width="34" height="28" rx="4"/><path d="M7 18h34M15 10l5 8m8-8 5 8M15 38l5-8m8 8 5-8"/>
+</g>
+</svg>
