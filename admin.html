@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الأدمن</title>
+<style>body{font-family:system-ui;background:#0c1220;color:#eee;max-width:520px;margin:auto;padding:16px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #345;background:#152036;color:#eee}button{background:#1565e8;cursor:pointer}.r{display:flex;gap:8px;align-items:center}.r span{flex:1}.r button{width:auto}</style>
+<h2>لوحة الأدمن</h2>
+<p>تنبيه: كل ملف ترفعه يصير علني، وأي شخص يقدر يشوف روابطه.</p>
+<input id="t" type="password" placeholder="توكن GitHub (صلاحية Contents لمستودع التحديثات)">
+<button id="in">دخول</button>
+<input id="n" placeholder="اسم القائمة"><input id="f" type="file" accept=".m3u,.m3u8,.txt"><button id="up">رفع للكل</button>
+<p id="m"></p><div id="l"></div>
+<script>
+var API='https://api.github.com/repos/KetoGames113/all-channels-tv-updates/contents/lists/',$=function(i){return document.getElementById(i)},busy=false;
+function api(p,method,body){return fetch(API+p+(method?'':'?t='+Date.now()),{method:method||'GET',headers:{Authorization:'Bearer '+$('t').value.trim(),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)}).then(function(r){if(r.status===404&&!method)return null;if(!r.ok)throw new Error(r.status);return r.json()})}
+function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+function index(){return api('index.json').then(function(x){return x?{sha:x.sha,d:JSON.parse(decodeURIComponent(escape(atob(x.content.replace(/\n/g,'')))))}:{d:{v:0,lists:[]}}})}
+function save(i){i.d.v=Date.now();return api('index.json','PUT',{message:'lists',content:enc(JSON.stringify(i.d)),sha:i.sha})}
+function run(fn){if(busy)return;busy=true;$('m').textContent='انتظر…';fn().then(show).then(function(){$('m').textContent='تم'}).catch(function(e){$('m').textContent='فشل ('+e.message+'). تأكد من التوكن والإنترنت.'}).then(function(){busy=false})}
+function show(){return index().then(function(i){$('l').textContent='';i.d.lists.forEach(function(l){var r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');r.className='r';s.textContent=l.name;b.textContent='حذف';
+ b.onclick=function(){run(function(){return index().then(function(i){i.d.lists=i.d.lists.filter(function(x){return x.file!==l.file});return save(i)}).then(function(){return api(l.file)}).then(function(x){return x&&api(l.file,'DELETE',{message:'remove',sha:x.sha})})})};r.append(s,b);$('l').append(r)})})}
+$('in').onclick=function(){run(function(){return Promise.resolve()})};
+$('up').onclick=function(){var file=$('f').files[0];if(!file){$('m').textContent='اختر ملف';return}run(function(){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.split(',')[1]||'')};r.onerror=no;r.readAsDataURL(file)}).then(function(c){var name=Date.now()+'.m3u';return api(name,'PUT',{message:'add list',content:c}).then(index).then(function(i){i.d.lists.push({name:$('n').value.trim()||file.name,file:name});return save(i)})})})};
+</script></html>
