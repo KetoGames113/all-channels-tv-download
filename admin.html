@@ -4,17 +4,29 @@
 <p>تنبيه: كل ملف ترفعه يصير علني، وأي شخص يقدر يشوف روابطه.</p>
 <input id="t" type="password" placeholder="توكن GitHub (صلاحية Contents لمستودع التحديثات)">
 <button id="in">دخول</button>
-<input id="n" placeholder="اسم القائمة"><input id="f" type="file" accept=".m3u,.m3u8,.txt"><button id="up">رفع للكل</button>
+<input id="n" placeholder="اسم القائمة"><input id="f" type="file" accept=".m3u,.m3u8,.txt,.zip"><button id="up">رفع للكل</button>
 <p id="m"></p><div id="l"></div>
 <script>
+/*zip*/
+function text(u8){try{return new TextDecoder('utf-8',{fatal:true}).decode(u8)}catch(e){return new TextDecoder('windows-1256').decode(u8)}}
+/* يفك ZIP داخل المتصفح ويجمع كل ملفات M3U و TXT اللي بيه */
+async function unzip(buf){var d=new DataView(buf),e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('ملف ZIP تالف');
+ var n=d.getUint16(e+10,true),p=d.getUint32(e+16,true),out=[];
+ while(n--){var flag=d.getUint16(p+8,true),how=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),skip=nl+d.getUint16(p+30,true)+d.getUint16(p+32,true),at=d.getUint32(p+42,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));p+=46+skip;
+  if(!/\.(m3u8?|txt)$/i.test(name)||/^__MACOSX/.test(name))continue;if(flag&1)throw new Error('الملف محمي بكلمة سر');if(how!==0&&how!==8)throw new Error('نوع ضغط غير مدعوم');
+  var data=new Uint8Array(buf,at+30+d.getUint16(at+26,true)+d.getUint16(at+28,true),size);
+  if(how===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  out.push(text(data))}
+ if(!out.length)throw new Error('ماكو ملف M3U داخل ZIP');return out.join('\n')}
+/*endzip*/
 var API='https://api.github.com/repos/KetoGames113/all-channels-tv-updates/contents/lists/',$=function(i){return document.getElementById(i)},busy=false;
 function api(p,method,body){return fetch(API+p+(method?'':'?t='+Date.now()),{method:method||'GET',headers:{Authorization:'Bearer '+$('t').value.trim(),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)}).then(function(r){if(r.status===404&&!method)return null;if(!r.ok)throw new Error(r.status);return r.json()})}
 function enc(s){return btoa(unescape(encodeURIComponent(s)))}
 function index(){return api('index.json').then(function(x){return x?{sha:x.sha,d:JSON.parse(decodeURIComponent(escape(atob(x.content.replace(/\n/g,'')))))}:{d:{v:0,lists:[]}}})}
 function save(i){i.d.v=Date.now();return api('index.json','PUT',{message:'lists',content:enc(JSON.stringify(i.d)),sha:i.sha})}
-function run(fn){if(busy)return;busy=true;$('m').textContent='انتظر…';fn().then(show).then(function(){$('m').textContent='تم'}).catch(function(e){$('m').textContent='فشل ('+e.message+'). تأكد من التوكن والإنترنت.'}).then(function(){busy=false})}
+function run(fn){if(busy)return;busy=true;$('m').textContent='انتظر…';fn().then(show).then(function(){$('m').textContent='تم'}).catch(function(e){$('m').textContent='فشل ('+e.message+'). '+(/^\d+$/.test(e.message)?'تأكد من التوكن والإنترنت.':'')}).then(function(){busy=false})}
 function show(){return index().then(function(i){$('l').textContent='';i.d.lists.forEach(function(l){var r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');r.className='r';s.textContent=l.name;b.textContent='حذف';
  b.onclick=function(){run(function(){return index().then(function(i){i.d.lists=i.d.lists.filter(function(x){return x.file!==l.file});return save(i)}).then(function(){return api(l.file)}).then(function(x){return x&&api(l.file,'DELETE',{message:'remove',sha:x.sha})})})};r.append(s,b);$('l').append(r)})})}
 $('in').onclick=function(){run(function(){return Promise.resolve()})};
-$('up').onclick=function(){var file=$('f').files[0];if(!file){$('m').textContent='اختر ملف';return}run(function(){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.split(',')[1]||'')};r.onerror=no;r.readAsDataURL(file)}).then(function(c){var name=Date.now()+'.m3u';return api(name,'PUT',{message:'add list',content:c}).then(index).then(function(i){i.d.lists.push({name:$('n').value.trim()||file.name,file:name});return save(i)})})})};
+$('up').onclick=function(){var file=$('f').files[0];if(!file){$('m').textContent='اختر ملف';return}run(function(){return file.arrayBuffer().then(function(b){return /\.zip$/i.test(file.name)?unzip(b):text(new Uint8Array(b))}).then(function(t){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.split(',')[1]||'')};r.onerror=no;r.readAsDataURL(new Blob([t]))})}).then(function(c){var name=Date.now()+'.m3u';return api(name,'PUT',{message:'add list',content:c}).then(index).then(function(i){i.d.lists.push({name:$('n').value.trim()||file.name,file:name});return save(i)})})})};
 </script></html>
